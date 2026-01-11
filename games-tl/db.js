@@ -65,6 +65,19 @@ Emotions    : 10,
 icoPath: "Arena Breakout Infinite",
 },{
 ///////////////////////////////////////////////////
+name: "ARC Raiders",
+Status: "H",
+score:{
+Chill       : 0,
+Flex        : 0,
+Problems    : 0,
+Interaction : 0,
+Immersion   : 0,
+Emotions    : 0,
+},rating: 0,
+icoPath: "ARC Raiders",
+},{
+///////////////////////////////////////////////////
 name: "Assasin's Creed (все части)",
 Status: "",
 score:{
@@ -89,6 +102,19 @@ Immersion   : 5,
 Emotions    : 8,
 },rating: 0,
 icoPath: "Auto Chess",
+},{
+///////////////////////////////////////////////////
+name: "Backpack Battles",
+Status: "H",
+score:{
+Chill       : 0,
+Flex        : 0,
+Problems    : 0,
+Interaction : 0,
+Immersion   : 0,
+Emotions    : 0,
+},rating: 0,
+icoPath: "Backpack Battles",
 },{
 ///////////////////////////////////////////////////
 name: "BattleBit Remastered",
@@ -2055,5 +2081,6 @@ Emotions    : 0,
 },rating: 0,
 icoPath: "000",
 },{
+
 
 */
