@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактор db.js</title>
+  <script src="db.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #14161a;
+      color: #e6e8ec;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .meta {
+      margin-bottom: 12px;
+      color: #9aa3b2;
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #2b303a;
+      border-radius: 6px;
+      background: #1b1e24;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 1080px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #232832;
+      color: #cfd6e4;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid #353c49;
+      border-right: 1px solid #2b303a;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #181b21;
+    }
+
+    tbody tr:hover {
+      background: #222733;
+    }
+
+    td {
+      padding: 3px 4px;
+      border-bottom: 1px solid #262b35;
+      border-right: 1px solid #262b35;
+      vertical-align: middle;
+    }
+
+    .col-idx { width: 42px; text-align: center; color: #7f8899; font-size: 12px; }
+    .col-name { width: 22%; }
+    .col-status { width: 62px; }
+    .col-num { width: 72px; }
+    .col-ico { width: 20%; }
+    .col-del { width: 56px; text-align: center; }
+
+    body.hide-dev .col-ico,
+    body.hide-dev .col-del {
+      display: none;
+    }
+
+    body.hide-dev table {
+      min-width: 820px;
+    }
+
+    td input {
+      width: 100%;
+      padding: 5px 6px;
+      background: #111318;
+      color: #eef1f6;
+      border: 1px solid #2e3440;
+      border-radius: 4px;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    td input:focus {
+      border-color: #4c8dff;
+      background: #0d1016;
+    }
+
+    td input.input-center {
+      text-align: center;
+    }
+
+    td input.input-error {
+      border-color: #ff5566;
+      background: #2c1419;
+    }
+
+    .btn-del {
+      width: 26px;
+      height: 26px;
+      border: 1px solid #3a262c;
+      border-radius: 4px;
+      background: #28191d;
+      color: #ff7a88;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .btn-del:hover {
+      background: #422028;
+      border-color: #ff5566;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+      padding: 12px 0 24px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-add {
+      background: #272d38;
+      border-color: #3a4252;
+      color: #e6e8ec;
+    }
+
+    .btn-add:hover {
+      background: #323a48;
+    }
+
+    .btn-copy {
+      background: #2d6cdf;
+      color: #ffffff;
+    }
+
+    .btn-copy:hover {
+      background: #3b7bf0;
+    }
+
+    .copy-hint {
+      color: #5cd68d;
+      font-size: 13px;
+      min-height: 1em;
+    }
+  </style>
+</head>
+<body class="hide-dev">
+  <h1>Редактор db.js</h1>
+  <div class="meta">Записей: <span id="row-count">0</span></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-idx">#</th>
+          <th class="col-name">name</th>
+          <th class="col-status">Status</th>
+          <th class="col-num">rating</th>
+          <th class="col-num">Chill</th>
+          <th class="col-num">Flex</th>
+          <th class="col-num">Problems</th>
+          <th class="col-num">Interaction</th>
+          <th class="col-num">Immersion</th>
+          <th class="col-num">Emotions</th>
+          <th class="col-ico">icoPath</th>
+          <th class="col-del">Delete</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-add" id="btn-add">+ Добавить строку</button>
+    <button type="button" class="btn btn-copy" id="btn-copy">Скопировать</button>
+    <span class="copy-hint" id="copy-hint"></span>
+  </div>
+
+  <script>
+    const tbody = document.getElementById("tbody");
+    const rowCountEl = document.getElementById("row-count");
+    const copyHintEl = document.getElementById("copy-hint");
+
+    const SCORE_FIELDS = ["Chill", "Flex", "Problems", "Interaction", "Immersion", "Emotions"];
+    const ALLOWED_STATUS = new Set(["S", "A", "B", "C", "D", "H"]);
+    const STATUS_MAP = {
+      "а": "A", "А": "A", "a": "A",
+      "в": "B", "В": "B", "b": "B",
+      "с": "C", "С": "C", "c": "C",
+      "d": "D",
+      "h": "H",
+      "s": "S"
+    };
+    const HTML_BREAK_RE = /["<>`\r\n]/;
+
+    function createInput(field, value, centered) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.dataset.field = field;
+      input.value = value;
+      if (centered) input.className = "input-center";
+      return input;
+    }
+
+    function createRow(game = {}) {
+      const score = game.score || {};
+      const tr = document.createElement("tr");
+
+      const tdIdx = document.createElement("td");
+      tdIdx.className = "col-idx";
+      tr.appendChild(tdIdx);
+
+      const cells = [
+        { field: "name", value: game.name ?? "", center: false, cls: "" },
+        { field: "Status", value: game.Status ?? "", center: true, cls: "" },
+        { field: "rating", value: game.rating ?? 0, center: true, cls: "" },
+        { field: "Chill", value: score.Chill ?? "", center: true, cls: "" },
+        { field: "Flex", value: score.Flex ?? "", center: true, cls: "" },
+        { field: "Problems", value: score.Problems ?? "", center: true, cls: "" },
+        { field: "Interaction", value: score.Interaction ?? "", center: true, cls: "" },
+        { field: "Immersion", value: score.Immersion ?? "", center: true, cls: "" },
+        { field: "Emotions", value: score.Emotions ?? "", center: true, cls: "" },
+        { field: "icoPath", value: game.icoPath ?? "", center: false, cls: "col-ico" }
+      ];
+
+      for (const cell of cells) {
+        const td = document.createElement("td");
+        if (cell.cls) td.className = cell.cls;
+        td.appendChild(createInput(cell.field, String(cell.value), cell.center));
+        tr.appendChild(td);
+      }
+
+      const tdDel = document.createElement("td");
+      tdDel.className = "col-del";
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn-del";
+      btnDel.title = "Удалить строку";
+      btnDel.textContent = "×";
+      btnDel.addEventListener("click", () => {
+        tr.remove();
+        refreshRowNumbers();
+      });
+      tdDel.appendChild(btnDel);
+      tr.appendChild(tdDel);
+
+      return tr;
+    }
+
+    function refreshRowNumbers() {
+      const rows = tbody.children;
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].firstElementChild.textContent = i + 1;
+      }
+      rowCountEl.textContent = rows.length;
+    }
+
+    function clearErrors() {
+      const highlighted = tbody.querySelectorAll(".input-error");
+      for (const el of highlighted) {
+        el.classList.remove("input-error");
+      }
+    }
+
+    function fail(input, message) {
+      input.classList.add("input-error");
+      input.scrollIntoView({ behavior: "smooth", block: "center" });
+      input.focus();
+      alert(message);
+      return null;
+    }
+
+    function parseNonNegativeNumber(input, rowNum, fieldName, allowEmpty = false) {
+      const raw = input.value.trim();
+      if (raw === "") {
+        if (allowEmpty) {
+          input.value = "";
+          return "";
+        }
+        input.value = "0";
+        return 0;
+      }
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) {
+        return fail(
+          input,
+          `Ошибка в строке ${rowNum}, поле "${fieldName}": ожидается неотрицательное число (получено: "${input.value}").`
+        );
+      }
+      return num;
+    }
+
+    function collectAndValidate() {
+      clearErrors();
+      const rows = tbody.children;
+      const result = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const rowNum = i + 1;
+        const inputs = {};
+        for (const inp of rows[i].querySelectorAll("input[data-field]")) {
+          inputs[inp.dataset.field] = inp;
+        }
+
+        // 1. name
+        const nameVal = inputs.name.value;
+        if (HTML_BREAK_RE.test(nameVal)) {
+          return fail(
+            inputs.name,
+            `Ошибка в строке ${rowNum}, поле "name": содержит запрещённые для HTML символы (", <, >, \` или перенос строки).`
+          );
+        }
+
+        // 2. Status (с преобразованием и проверкой)
+        let statusVal = inputs.Status.value;
+        if (statusVal !== "") {
+          if (Object.prototype.hasOwnProperty.call(STATUS_MAP, statusVal)) {
+            statusVal = STATUS_MAP[statusVal];
+            inputs.Status.value = statusVal;
+          }
+          if (statusVal.length !== 1 || !ALLOWED_STATUS.has(statusVal)) {
+            return fail(
+              inputs.Status,
+              `Ошибка в строке ${rowNum}, поле "Status": допустима пустая строка либо один символ из S, A, B, C, D, H (получено: "${inputs.Status.value}").`
+            );
+          }
+        }
+
+        // 3. rating
+        const ratingVal = parseNonNegativeNumber(inputs.rating, rowNum, "rating");
+        if (ratingVal === null) return null;
+
+        // 4. score fields (пустота разрешена как "не задано")
+        const score = {};
+        for (const field of SCORE_FIELDS) {
+          const val = parseNonNegativeNumber(inputs[field], rowNum, field, true);
+          if (val === null) return null;
+          score[field] = val;
+        }
+
+        // 5. icoPath
+        const icoPathVal = inputs.icoPath.value;
+        if (HTML_BREAK_RE.test(icoPathVal)) {
+          return fail(
+            inputs.icoPath,
+            `Ошибка в строке ${rowNum}, поле "icoPath": содержит запрещённые для HTML символы (", <, >, \` или перенос строки).`
+          );
+        }
+
+        result.push({
+          name: nameVal,
+          Status: statusVal,
+          score,
+          rating: ratingVal,
+          icoPath: icoPathVal
+        });
+      }
+
+      result.sort((a, b) => a.name.localeCompare(b.name, ["en", "ru"], { sensitivity: "base" }));
+      return result;
+    }
+
+    function d() {
+      const hidden = document.body.classList.toggle("hide-dev");
+      const msg = hidden ? "Колонки icoPath и Delete скрыты" : "Колонки icoPath и Delete показаны";
+      console.log(msg);
+      return msg;
+    }
+
+    function clearNulls() {
+      let cleared = 0;
+      for (const row of tbody.children) {
+        const scoreInputs = SCORE_FIELDS.map(f => row.querySelector(`input[data-field="${f}"]`));
+        const allZero = scoreInputs.every(inp => {
+          const raw = inp.value.trim();
+          return raw !== "" && Number(raw) === 0;
+        });
+        if (allZero) {
+          for (const inp of scoreInputs) {
+            inp.value = "";
+          }
+          cleared++;
+        }
+      }
+      console.log(`clearNulls: очищено строк — ${cleared}`);
+      return cleared;
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {
+          // fallback ниже (например, при открытии через file://)
+        }
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {
+        ok = false;
+      }
+      ta.remove();
+      return ok;
+    }
+
+    document.getElementById("btn-add").addEventListener("click", () => {
+      const tr = createRow();
+      tbody.appendChild(tr);
+      refreshRowNumbers();
+      tr.querySelector('input[data-field="name"]').focus();
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      copyHintEl.textContent = "";
+      const data = collectAndValidate();
+      if (!data) return;
+
+      const output = "games=" + JSON.stringify(data) + ";";
+      const ok = await copyText(output);
+      if (ok) {
+        copyHintEl.textContent = `Скопировано в буфер обмена (${data.length} записей, ${output.length} симв.)`;
+      } else {
+        alert("Не удалось скопировать в буфер обмена автоматически.");
+      }
+    });
+
+    // Инициализация таблицы из db.js
+    const initialGames = (typeof games !== "undefined" && Array.isArray(games)) ? games : [];
+    const frag = document.createDocumentFragment();
+    for (const game of initialGames) {
+      frag.appendChild(createRow(game));
+    }
+    tbody.appendChild(frag);
+    refreshRowNumbers();
+  </script>
+</body>
+</html>
