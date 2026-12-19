@@ -2,8 +2,10 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Редактор db.js</title>
+  <meta name="viewport" content="width=device-width, user-scalable=no">
+  <title>Редактор тир-листа</title>
+  <link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
+  <link href="../style.css" rel="stylesheet" type="text/css">
   <script src="db.js"></script>
   <style>
     * {
@@ -12,413 +14,502 @@
 
     body {
       margin: 0;
-      padding: 16px;
-      background: #14161a;
-      color: #e6e8ec;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 14px;
-    }
-
-    h1 {
-      margin: 0 0 12px;
-      font-size: 20px;
-      font-weight: 600;
-    }
-
-    .meta {
-      margin-bottom: 12px;
-      color: #9aa3b2;
-      font-size: 13px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid #2b303a;
-      border-radius: 6px;
-      background: #1b1e24;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      min-width: 1080px;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: #232832;
-      color: #cfd6e4;
-      font-weight: 600;
-      text-align: left;
-      padding: 8px 6px;
-      border-bottom: 1px solid #353c49;
-      border-right: 1px solid #2b303a;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    tbody tr:nth-child(even) {
-      background: #181b21;
-    }
-
-    tbody tr:hover {
-      background: #222733;
-    }
-
-    td {
-      padding: 3px 4px;
-      border-bottom: 1px solid #262b35;
-      border-right: 1px solid #262b35;
-      vertical-align: middle;
-    }
-
-    .col-idx { width: 42px; text-align: center; color: #7f8899; font-size: 12px; }
-    .col-name { width: 22%; }
-    .col-status { width: 62px; }
-    .col-num { width: 72px; }
-    .col-ico { width: 20%; }
-    .col-del { width: 56px; text-align: center; }
-
-    body.hide-dev .col-ico,
-    body.hide-dev .col-del {
-      display: none;
-    }
-
-    body.hide-dev table {
-      min-width: 820px;
-    }
-
-    td input {
-      width: 100%;
-      padding: 5px 6px;
-      background: #111318;
-      color: #eef1f6;
-      border: 1px solid #2e3440;
-      border-radius: 4px;
-      font: inherit;
-      font-size: 13px;
-      outline: none;
-    }
-
-    td input:focus {
-      border-color: #4c8dff;
-      background: #0d1016;
-    }
-
-    td input.input-center {
-      text-align: center;
-    }
-
-    td input.input-error {
-      border-color: #ff5566;
-      background: #2c1419;
-    }
-
-    .btn-del {
-      width: 26px;
-      height: 26px;
-      border: 1px solid #3a262c;
-      border-radius: 4px;
-      background: #28191d;
-      color: #ff7a88;
-      cursor: pointer;
-      font-size: 14px;
-      line-height: 1;
       padding: 0;
+      background-color: #000;
+      color: white;
+      line-height: 0.89;
     }
 
-    .btn-del:hover {
-      background: #422028;
-      border-color: #ff5566;
+    #hover-name {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 2000;
+      pointer-events: none;
+      max-width: 60vw;
+      min-width: 140px;
+      min-height: 44px;
+      padding: 10px 16px;
+      background: rgba(18, 20, 26, 0.92);
+      border: 1px solid #444b5a;
+      border-radius: 6px;
+      color: #f3f5f8;
+      font-size: 25.2px;
+      line-height: 1.25;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
     }
 
-    .actions {
+    #hover-name.empty {
+      color: #6b7280;
+    }
+
+    table#tl-table {
+      width: 100%;
+      border: max(0.5vw, 3px) solid #000;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    table#tl-table td {
+      border: max(0.5vw, 3px) solid #000;
+      background-color: #111;
+    }
+
+    td.tier-label {
+      width: 1%;
+      white-space: nowrap;
+      text-align: center;
+      color: black;
+      font-size: max(2.5vw, 20px);
+      padding: 4px 10px;
+      user-select: none;
+    }
+
+    td.drop-zone {
+      vertical-align: top;
+      min-width: max(8vw, 85px);
+      min-height: max(7.2vw, 75px);
+      padding: 2px;
+      transition: background-color 0.12s ease;
+    }
+
+    td.drop-zone.drag-over {
+      background-color: #1c222d;
+    }
+
+    td.tier-h-cell {
+      background-color: #0d0f13;
+    }
+
+    img.game-card {
+      height: max(7.2vw, 75px);
+      aspect-ratio: 263 / 350;
+      object-fit: cover;
+      padding: 0;
+      margin: max(0.1vw, 2px);
+      vertical-align: top;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-drag: none;
+      touch-action: none;
+      display: inline-block;
+    }
+
+    img.game-card.dragging {
+      position: fixed;
+      z-index: 1500;
+      pointer-events: none;
+      cursor: grabbing;
+      opacity: 0.92;
+      transform: scale(1.04);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
+      margin: 0;
+    }
+
+    .drop-placeholder {
+      display: inline-block;
+      height: max(7.2vw, 75px);
+      aspect-ratio: 263 / 350;
+      margin: max(0.1vw, 2px);
+      vertical-align: top;
+      border: 2px dashed rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .controls {
       display: flex;
       gap: 10px;
       align-items: center;
-      margin-top: 16px;
-      padding: 12px 0 24px;
+      padding: 14px 12px 24px;
+      line-height: 1.2;
     }
 
     .btn {
       padding: 10px 18px;
-      border: 1px solid transparent;
+      border: 1px solid #3a4252;
       border-radius: 6px;
+      background: #232833;
+      color: #eef1f6;
       font: inherit;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
     }
 
-    .btn-add {
-      background: #272d38;
-      border-color: #3a4252;
-      color: #e6e8ec;
-    }
-
-    .btn-add:hover {
-      background: #323a48;
+    .btn:hover {
+      background: #2e3545;
     }
 
     .btn-copy {
       background: #2d6cdf;
-      color: #ffffff;
+      border-color: #2d6cdf;
+      color: #fff;
     }
 
     .btn-copy:hover {
       background: #3b7bf0;
     }
 
-    .copy-hint {
+    #status-hint {
       color: #5cd68d;
       font-size: 13px;
-      min-height: 1em;
     }
   </style>
 </head>
-<body class="hide-dev">
-  <h1>Редактор db.js</h1>
-  <div class="meta">Записей: <span id="row-count">0</span></div>
+<body>
+  <div id="hover-name" class="empty">—</div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th class="col-idx">#</th>
-          <th class="col-name">name</th>
-          <th class="col-status">Status</th>
-          <th class="col-num">rating</th>
-          <th class="col-num">Chill</th>
-          <th class="col-num">Flex</th>
-          <th class="col-num">Problems</th>
-          <th class="col-num">Interaction</th>
-          <th class="col-num">Immersion</th>
-          <th class="col-num">Emotions</th>
-          <th class="col-ico">icoPath</th>
-          <th class="col-del">Delete</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-  </div>
+  <table id="tl-table">
+    <tr>
+      <td class="tier-label" style="background-color:gold;">S</td>
+      <td id="tier-S" class="drop-zone" data-tier="S"></td>
+      <td rowspan="5" id="tier-H" class="drop-zone tier-h-cell" data-tier="H"></td>
+    </tr>
+    <tr>
+      <td class="tier-label" style="background-color:blueviolet;">A</td>
+      <td id="tier-A" class="drop-zone" data-tier="A"></td>
+    </tr>
+    <tr>
+      <td class="tier-label" style="background-color:dodgerblue;">B</td>
+      <td id="tier-B" class="drop-zone" data-tier="B"></td>
+    </tr>
+    <tr>
+      <td class="tier-label" style="background-color:springgreen;">C</td>
+      <td id="tier-C" class="drop-zone" data-tier="C"></td>
+    </tr>
+    <tr>
+      <td class="tier-label" style="background-color:saddlebrown;">D<br>R<br>O<br>P</td>
+      <td id="tier-D" class="drop-zone" data-tier="D"></td>
+    </tr>
+  </table>
 
-  <div class="actions">
-    <button type="button" class="btn btn-add" id="btn-add">+ Добавить строку</button>
+  <div class="controls">
+    <button type="button" class="btn" id="btn-add">Добавить</button>
     <button type="button" class="btn btn-copy" id="btn-copy">Скопировать</button>
-    <span class="copy-hint" id="copy-hint"></span>
+    <span id="status-hint"></span>
   </div>
 
   <script>
-    const tbody = document.getElementById("tbody");
-    const rowCountEl = document.getElementById("row-count");
-    const copyHintEl = document.getElementById("copy-hint");
+    const TIER_ORDER = ["S", "A", "B", "C", "D", "H"];
+    const tierCells = {};
+    for (const key of TIER_ORDER) {
+      tierCells[key] = document.getElementById("tier-" + key);
+    }
 
-    const SCORE_FIELDS = ["Chill", "Flex", "Problems", "Interaction", "Immersion", "Emotions"];
-    const ALLOWED_STATUS = new Set(["S", "A", "B", "C", "D", "H"]);
-    const STATUS_MAP = {
-      "а": "A", "А": "A", "a": "A",
-      "в": "B", "В": "B", "b": "B",
-      "с": "C", "С": "C", "c": "C",
-      "d": "D",
-      "h": "H",
-      "s": "S"
-    };
+    const hoverNameEl = document.getElementById("hover-name");
+    const statusHintEl = document.getElementById("status-hint");
     const HTML_BREAK_RE = /["<>`\r\n]/;
 
-    function createInput(field, value, centered) {
-      const input = document.createElement("input");
-      input.type = "text";
-      input.dataset.field = field;
-      input.value = value;
-      if (centered) input.className = "input-center";
-      return input;
-    }
+    // --- Генерация чёрной заглушки 263x350 с названием игры через Canvas ---
+    function makePlaceholderDataUrl(title) {
+      const W = 263;
+      const H = 350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
 
-    function createRow(game = {}) {
-      const score = game.score || {};
-      const tr = document.createElement("tr");
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
 
-      const tdIdx = document.createElement("td");
-      tdIdx.className = "col-idx";
-      tr.appendChild(tdIdx);
+      ctx.strokeStyle = "#333333";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, W - 4, H - 4);
 
-      const cells = [
-        { field: "name", value: game.name ?? "", center: false, cls: "" },
-        { field: "Status", value: game.Status ?? "", center: true, cls: "" },
-        { field: "rating", value: game.rating ?? 0, center: true, cls: "" },
-        { field: "Chill", value: score.Chill ?? "", center: true, cls: "" },
-        { field: "Flex", value: score.Flex ?? "", center: true, cls: "" },
-        { field: "Problems", value: score.Problems ?? "", center: true, cls: "" },
-        { field: "Interaction", value: score.Interaction ?? "", center: true, cls: "" },
-        { field: "Immersion", value: score.Immersion ?? "", center: true, cls: "" },
-        { field: "Emotions", value: score.Emotions ?? "", center: true, cls: "" },
-        { field: "icoPath", value: game.icoPath ?? "", center: false, cls: "col-ico" }
-      ];
+      const text = (title || "Без названия").trim();
+      const padX = 18;
+      const maxWidth = W - padX * 2;
+      const maxHeight = H - 36;
 
-      for (const cell of cells) {
-        const td = document.createElement("td");
-        if (cell.cls) td.className = cell.cls;
-        td.appendChild(createInput(cell.field, String(cell.value), cell.center));
-        tr.appendChild(td);
+      function wrapLines(fontSize) {
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = "";
+
+        for (const word of words) {
+          const test = current ? current + " " + word : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) {
+              lines.push(current);
+              current = "";
+            }
+            if (ctx.measureText(word).width <= maxWidth) {
+              current = word;
+            } else {
+              // Разбиваем слишком длинное слово посимвольно
+              let chunk = "";
+              for (const ch of word) {
+                if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                  lines.push(chunk);
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              current = chunk;
+            }
+          }
+        }
+        if (current) lines.push(current);
+        return lines;
       }
 
-      const tdDel = document.createElement("td");
-      tdDel.className = "col-del";
-      const btnDel = document.createElement("button");
-      btnDel.type = "button";
-      btnDel.className = "btn-del";
-      btnDel.title = "Удалить строку";
-      btnDel.textContent = "×";
-      btnDel.addEventListener("click", () => {
-        tr.remove();
-        refreshRowNumbers();
+      let fontSize = 30;
+      let lines = wrapLines(fontSize);
+      while (fontSize > 12 && lines.length * (fontSize * 1.25) > maxHeight) {
+        fontSize -= 2;
+        lines = wrapLines(fontSize);
+      }
+
+      const lineHeight = fontSize * 1.25;
+      const totalHeight = lines.length * lineHeight;
+      let y = (H - totalHeight) / 2 + lineHeight / 2;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `bold ${fontSize}px sans-serif`;
+
+      for (const line of lines) {
+        ctx.fillText(line, W / 2, y);
+        y += lineHeight;
+      }
+
+      return canvas.toDataURL("image/png");
+    }
+
+    // --- Индикатор названия игры в правом верхнем углу ---
+    function setHoverName(name) {
+      if (name) {
+        hoverNameEl.textContent = name;
+        hoverNameEl.classList.remove("empty");
+      } else {
+        hoverNameEl.textContent = "—";
+        hoverNameEl.classList.add("empty");
+      }
+    }
+
+    // --- Создание карточки игры ---
+    function createCard(name, icoPath) {
+      const img = document.createElement("img");
+      img.className = "game-card";
+      img.draggable = false;
+      img.dataset.name = name;
+      img.dataset.icoPath = icoPath;
+      img.alt = name;
+      img.title = name;
+
+      if (icoPath) {
+        img.src = `../img/${icoPath}.avif`;
+        img.addEventListener("error", () => {
+          if (!img.dataset.fallbackApplied) {
+            img.dataset.fallbackApplied = "1";
+            img.src = makePlaceholderDataUrl(name);
+          }
+        });
+      } else {
+        img.dataset.fallbackApplied = "1";
+        img.src = makePlaceholderDataUrl(name);
+      }
+
+      img.addEventListener("pointerenter", () => {
+        if (!dragState) setHoverName(img.dataset.name);
       });
-      tdDel.appendChild(btnDel);
-      tr.appendChild(tdDel);
+      img.addEventListener("pointerleave", () => {
+        if (!dragState) setHoverName("");
+      });
+      img.addEventListener("pointerdown", onCardPointerDown);
 
-      return tr;
+      return img;
     }
 
-    function refreshRowNumbers() {
-      const rows = tbody.children;
-      for (let i = 0; i < rows.length; i++) {
-        rows[i].firstElementChild.textContent = i + 1;
+    // --- Загрузка db.js (поддерживает и новый формат [[...]], и старый [{...}]) ---
+    function loadInitialData() {
+      const buckets = { S: [], A: [], B: [], C: [], D: [], H: [] };
+      if (typeof games === "undefined" || !Array.isArray(games) || games.length === 0) {
+        return buckets;
       }
-      rowCountEl.textContent = rows.length;
-    }
 
-    function clearErrors() {
-      const highlighted = tbody.querySelectorAll(".input-error");
-      for (const el of highlighted) {
-        el.classList.remove("input-error");
-      }
-    }
-
-    function fail(input, message) {
-      input.classList.add("input-error");
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      input.focus();
-      alert(message);
-      return null;
-    }
-
-    function parseNonNegativeNumber(input, rowNum, fieldName, allowEmpty = false) {
-      const raw = input.value.trim();
-      if (raw === "") {
-        if (allowEmpty) {
-          input.value = "";
-          return "";
-        }
-        input.value = "0";
-        return 0;
-      }
-      const num = Number(raw);
-      if (!Number.isFinite(num) || num < 0) {
-        return fail(
-          input,
-          `Ошибка в строке ${rowNum}, поле "${fieldName}": ожидается неотрицательное число (получено: "${input.value}").`
-        );
-      }
-      return num;
-    }
-
-    function collectAndValidate() {
-      clearErrors();
-      const rows = tbody.children;
-      const result = [];
-
-      for (let i = 0; i < rows.length; i++) {
-        const rowNum = i + 1;
-        const inputs = {};
-        for (const inp of rows[i].querySelectorAll("input[data-field]")) {
-          inputs[inp.dataset.field] = inp;
-        }
-
-        // 1. name
-        const nameVal = inputs.name.value;
-        if (HTML_BREAK_RE.test(nameVal)) {
-          return fail(
-            inputs.name,
-            `Ошибка в строке ${rowNum}, поле "name": содержит запрещённые для HTML символы (", <, >, \` или перенос строки).`
-          );
-        }
-
-        // 2. Status (с преобразованием и проверкой)
-        let statusVal = inputs.Status.value;
-        if (statusVal !== "") {
-          if (Object.prototype.hasOwnProperty.call(STATUS_MAP, statusVal)) {
-            statusVal = STATUS_MAP[statusVal];
-            inputs.Status.value = statusVal;
+      // Новый формат: [ [ [name, icoPath], ... ], ... ]
+      if (Array.isArray(games[0])) {
+        TIER_ORDER.forEach((tier, idx) => {
+          const list = Array.isArray(games[idx]) ? games[idx] : [];
+          for (const item of list) {
+            if (Array.isArray(item)) {
+              buckets[tier].push([String(item[0] ?? ""), String(item[1] ?? "")]);
+            }
           }
-          if (statusVal.length !== 1 || !ALLOWED_STATUS.has(statusVal)) {
-            return fail(
-              inputs.Status,
-              `Ошибка в строке ${rowNum}, поле "Status": допустима пустая строка либо один символ из S, A, B, C, D, H (получено: "${inputs.Status.value}").`
-            );
-          }
-        }
-
-        // 3. rating
-        const ratingVal = parseNonNegativeNumber(inputs.rating, rowNum, "rating");
-        if (ratingVal === null) return null;
-
-        // 4. score fields (пустота разрешена как "не задано")
-        const score = {};
-        for (const field of SCORE_FIELDS) {
-          const val = parseNonNegativeNumber(inputs[field], rowNum, field, true);
-          if (val === null) return null;
-          score[field] = val;
-        }
-
-        // 5. icoPath
-        const icoPathVal = inputs.icoPath.value;
-        if (HTML_BREAK_RE.test(icoPathVal)) {
-          return fail(
-            inputs.icoPath,
-            `Ошибка в строке ${rowNum}, поле "icoPath": содержит запрещённые для HTML символы (", <, >, \` или перенос строки).`
-          );
-        }
-
-        result.push({
-          name: nameVal,
-          Status: statusVal,
-          score,
-          rating: ratingVal,
-          icoPath: icoPathVal
         });
+        return buckets;
       }
 
-      result.sort((a, b) => a.name.localeCompare(b.name, ["en", "ru"], { sensitivity: "base" }));
-      return result;
-    }
+      // Старый формат (автоматическая миграция с сохранением порядка по rating)
+      const isNotNum = (v) => {
+        if (typeof v === "number") return !Number.isFinite(v);
+        if (typeof v !== "string" || v.trim() === "") return true;
+        return !Number.isFinite(Number(v));
+      };
 
-    function d() {
-      const hidden = document.body.classList.toggle("hide-dev");
-      const msg = hidden ? "Колонки icoPath и Delete скрыты" : "Колонки icoPath и Delete показаны";
-      console.log(msg);
-      return msg;
-    }
+      const rated = { A: [], B: [], C: [] };
+      for (const g of games) {
+        if (!g || typeof g !== "object") continue;
+        const name = String(g.name ?? "");
+        const ico = String(g.icoPath ?? "");
+        const st = String(g.Status ?? "").toUpperCase();
 
-    function clearNulls() {
-      let cleared = 0;
-      for (const row of tbody.children) {
-        const scoreInputs = SCORE_FIELDS.map(f => row.querySelector(`input[data-field="${f}"]`));
-        const allZero = scoreInputs.every(inp => {
-          const raw = inp.value.trim();
-          return raw !== "" && Number(raw) === 0;
-        });
-        if (allZero) {
-          for (const inp of scoreInputs) {
-            inp.value = "";
+        if (st === "S" || st === "D" || st === "H") {
+          buckets[st].push([name, ico]);
+        } else if (st === "A" || st === "B" || st === "C") {
+          rated[st].push({ pair: [name, ico], rating: Number(g.rating) || 0 });
+        } else {
+          const s = g.score || {};
+          let rating = Number(g.rating) || 0;
+          if (!isNotNum(s.Chill) && !isNotNum(s.Flex) && !isNotNum(s.Problems) &&
+              !isNotNum(s.Interaction) && !isNotNum(s.Immersion) && !isNotNum(s.Emotions)) {
+            rating = (Number(s.Chill) + Number(s.Flex) + (10 - Number(s.Problems)) +
+                      Number(s.Interaction) + Number(s.Immersion) + Number(s.Emotions)) / 6;
           }
-          cleared++;
+          if (rating > 6.5) rated.A.push({ pair: [name, ico], rating });
+          else if (rating > 3.5) rated.B.push({ pair: [name, ico], rating });
+          else if (rating > 0) rated.C.push({ pair: [name, ico], rating });
+          else buckets.H.push([name, ico]);
         }
       }
-      console.log(`clearNulls: очищено строк — ${cleared}`);
-      return cleared;
+
+      for (const t of ["A", "B", "C"]) {
+        rated[t].sort((a, b) => b.rating - a.rating);
+        buckets[t] = rated[t].map((x) => x.pair);
+      }
+
+      return buckets;
+    }
+
+    // --- Drag & Drop с "пустой карточкой" ---
+    let dragState = null;
+
+    function createPlaceholder() {
+      const ph = document.createElement("span");
+      ph.className = "drop-placeholder";
+      return ph;
+    }
+
+    function placePlaceholderInZone(zone, clientX, clientY, placeholder) {
+      const cards = Array.from(zone.querySelectorAll(":scope > img.game-card:not(.dragging)"));
+      let beforeEl = null;
+
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (clientY < rect.top) {
+          beforeEl = card;
+          break;
+        }
+        if (clientY <= rect.bottom && clientX < rect.left + rect.width / 2) {
+          beforeEl = card;
+          break;
+        }
+      }
+
+      if (beforeEl) {
+        if (placeholder.parentElement !== zone || placeholder.nextElementSibling !== beforeEl) {
+          zone.insertBefore(placeholder, beforeEl);
+        }
+      } else {
+        if (placeholder.parentElement !== zone || zone.lastElementChild !== placeholder) {
+          zone.appendChild(placeholder);
+        }
+      }
+    }
+
+    function onCardPointerDown(e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+
+      const card = e.currentTarget;
+      const rect = card.getBoundingClientRect();
+      const placeholder = createPlaceholder();
+
+      card.parentElement.insertBefore(placeholder, card);
+
+      card.classList.add("dragging");
+      card.style.left = rect.left + "px";
+      card.style.top = rect.top + "px";
+      document.body.appendChild(card);
+
+      setHoverName(card.dataset.name);
+
+      dragState = {
+        card,
+        placeholder,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        activeZone: placeholder.parentElement
+      };
+      if (dragState.activeZone) {
+        dragState.activeZone.classList.add("drag-over");
+      }
+
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
+    }
+
+    function onPointerMove(e) {
+      if (!dragState) return;
+      const { card, placeholder, offsetX, offsetY } = dragState;
+
+      card.style.left = (e.clientX - offsetX) + "px";
+      card.style.top = (e.clientY - offsetY) + "px";
+
+      // Автопрокрутка у краёв экрана
+      const edge = 60;
+      if (e.clientY < edge) window.scrollBy(0, -14);
+      else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 14);
+
+      const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+      const zone = elUnder ? elUnder.closest("td.drop-zone") : null;
+
+      if (zone) {
+        if (dragState.activeZone && dragState.activeZone !== zone) {
+          dragState.activeZone.classList.remove("drag-over");
+        }
+        dragState.activeZone = zone;
+        zone.classList.add("drag-over");
+        placePlaceholderInZone(zone, e.clientX, e.clientY, placeholder);
+      }
+    }
+
+    function onPointerUp() {
+      if (!dragState) return;
+      const { card, placeholder, activeZone } = dragState;
+
+      if (activeZone) activeZone.classList.remove("drag-over");
+
+      card.classList.remove("dragging");
+      card.style.left = "";
+      card.style.top = "";
+      placeholder.replaceWith(card);
+
+      dragState = null;
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    }
+
+    // --- Экспорт и копирование ---
+    function exportData() {
+      return TIER_ORDER.map((tier) => {
+        const cards = tierCells[tier].querySelectorAll(":scope > img.game-card");
+        return Array.from(cards, (img) => [img.dataset.name, img.dataset.icoPath]);
+      });
     }
 
     async function copyText(text) {
@@ -427,7 +518,7 @@
           await navigator.clipboard.writeText(text);
           return true;
         } catch (_) {
-          // fallback ниже (например, при открытии через file://)
+          // fallback для file://
         }
       }
       const ta = document.createElement("textarea");
@@ -446,35 +537,48 @@
       return ok;
     }
 
+    // --- Кнопки ---
     document.getElementById("btn-add").addEventListener("click", () => {
-      const tr = createRow();
-      tbody.appendChild(tr);
-      refreshRowNumbers();
-      tr.querySelector('input[data-field="name"]').focus();
+      const raw = prompt("Введите название игры:");
+      if (raw === null) return;
+      const name = raw.trim();
+      if (!name) {
+        alert("Название не может быть пустым.");
+        return;
+      }
+      if (HTML_BREAK_RE.test(name)) {
+        alert('Название содержит запрещённые для HTML символы (", <, >, ` или перенос строки).');
+        return;
+      }
+
+      const card = createCard(name, "");
+      tierCells.H.appendChild(card);
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      statusHintEl.textContent = `Добавлено в H: ${name}`;
     });
 
     document.getElementById("btn-copy").addEventListener("click", async () => {
-      copyHintEl.textContent = "";
-      const data = collectAndValidate();
-      if (!data) return;
-
+      const data = exportData();
+      const total = data.reduce((sum, arr) => sum + arr.length, 0);
       const output = "games=" + JSON.stringify(data) + ";";
+
       const ok = await copyText(output);
       if (ok) {
-        copyHintEl.textContent = `Скопировано в буфер обмена (${data.length} записей, ${output.length} симв.)`;
+        statusHintEl.textContent = `Скопировано (${total} игр, ${output.length} симв.)`;
       } else {
-        alert("Не удалось скопировать в буфер обмена автоматически.");
+        alert("Не удалось скопировать в буфер обмена.");
       }
     });
 
-    // Инициализация таблицы из db.js
-    const initialGames = (typeof games !== "undefined" && Array.isArray(games)) ? games : [];
-    const frag = document.createDocumentFragment();
-    for (const game of initialGames) {
-      frag.appendChild(createRow(game));
+    // --- Инициализация ---
+    const initialBuckets = loadInitialData();
+    for (const tier of TIER_ORDER) {
+      const frag = document.createDocumentFragment();
+      for (const [name, icoPath] of initialBuckets[tier]) {
+        frag.appendChild(createCard(name, icoPath));
+      }
+      tierCells[tier].appendChild(frag);
     }
-    tbody.appendChild(frag);
-    refreshRowNumbers();
   </script>
 </body>
 </html>
