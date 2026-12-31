@@ -146,13 +146,13 @@
       background: #2e3545;
     }
 
-    .btn-copy {
+    .btn-download {
       background: #2d6cdf;
       border-color: #2d6cdf;
       color: #fff;
     }
 
-    .btn-copy:hover {
+    .btn-download:hover {
       background: #3b7bf0;
     }
 
@@ -191,7 +191,7 @@
 
   <div class="controls">
     <button type="button" class="btn" id="btn-add">Добавить</button>
-    <button type="button" class="btn btn-copy" id="btn-copy">Скопировать</button>
+    <button type="button" class="btn btn-download" id="btn-download">Скачать</button>
     <span id="status-hint"></span>
   </div>
 
@@ -504,7 +504,7 @@
       window.removeEventListener("pointercancel", onPointerUp);
     }
 
-    // --- Экспорт и копирование ---
+    // --- Экспорт и скачивание ---
     function exportData() {
       return TIER_ORDER.map((tier) => {
         const cards = tierCells[tier].querySelectorAll(":scope > img.game-card");
@@ -512,29 +512,16 @@
       });
     }
 
-    async function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (_) {
-          // fallback для file://
-        }
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try {
-        ok = document.execCommand("copy");
-      } catch (_) {
-        ok = false;
-      }
-      ta.remove();
-      return ok;
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     // --- Кнопки ---
@@ -557,17 +544,13 @@
       statusHintEl.textContent = `Добавлено в H: ${name}`;
     });
 
-    document.getElementById("btn-copy").addEventListener("click", async () => {
+    document.getElementById("btn-download").addEventListener("click", () => {
       const data = exportData();
       const total = data.reduce((sum, arr) => sum + arr.length, 0);
       const output = "games=" + JSON.stringify(data) + ";";
 
-      const ok = await copyText(output);
-      if (ok) {
-        statusHintEl.textContent = `Скопировано (${total} игр, ${output.length} симв.)`;
-      } else {
-        alert("Не удалось скопировать в буфер обмена.");
-      }
+      downloadFile("db.js.new", output);
+      statusHintEl.textContent = `Скачан db.js.new (${total} игр, ${output.length} симв.)`;
     });
 
     // --- Инициализация ---
